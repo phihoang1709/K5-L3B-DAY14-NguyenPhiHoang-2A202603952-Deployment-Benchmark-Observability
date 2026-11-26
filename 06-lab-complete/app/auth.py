@@ -1,15 +1,16 @@
-"""
-API Key authentication (tiêu chí 6).
+"""API Key authentication (tiêu chí 6): thiếu / sai X-API-Key -> 401."""
+import secrets
 
-Yêu cầu:
-  • Client gửi header  X-API-Key: <key>
-  • Key phải trùng biến môi trường AGENT_API_KEY
-  • Thiếu hoặc sai key → HTTP 401 (không phải 403 hay 422)
-"""
+from fastapi import Depends, HTTPException
+from fastapi.security import APIKeyHeader
+
+from .config import settings
+
+_api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
-def verify_api_key() -> str:
-    """Dependency cho FastAPI — dùng trong /ask: Depends(verify_api_key)."""
-    # TODO: đọc header X-API-Key (gợi ý: fastapi.security.APIKeyHeader),
-    #       so sánh với settings.agent_api_key; thiếu/sai → raise HTTPException(status_code=401)
-    raise NotImplementedError("TODO: verify_api_key")
+def verify_api_key(key: str | None = Depends(_api_key_header)) -> str:
+    """Dependency cho /ask; trả về key hợp lệ để rate limiter dùng làm khoá."""
+    if not key or not secrets.compare_digest(key, settings.agent_api_key):
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
+    return key

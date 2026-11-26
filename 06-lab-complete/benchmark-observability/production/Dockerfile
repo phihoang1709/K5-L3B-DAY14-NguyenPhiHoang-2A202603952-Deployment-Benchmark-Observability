@@ -25,6 +25,10 @@ RUN chown -R agent:agent /app
 
 USER agent
 
+# HOME của user agent bị useradd -d /app đặt thành /app → Python tính user
+# site-packages là /app/.local thay vì /home/agent/.local (nơi pip --user cài),
+# nên uvicorn script tìm thấy nhưng module không import được. Ghim HOME đúng chỗ.
+ENV HOME=/home/agent
 ENV PATH=/home/agent/.local/bin:$PATH
 ENV PYTHONPATH=/app
 ENV PYTHONDONTWRITEBYTECODE=1

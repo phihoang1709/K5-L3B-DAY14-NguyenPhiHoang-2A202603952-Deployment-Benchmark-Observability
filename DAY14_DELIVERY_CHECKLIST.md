@@ -1,8 +1,8 @@
 #  Delivery Checklist — Day 14 Lab Submission
 
-> **Student Name:** _________________________  
-> **Student ID:** _________________________  
-> **Date:** _________________________
+> **Student Name:** Nguyễn Phi Hoàng  
+> **Student ID:** 2A202603952 (L3B)  
+> **Date:** 26/11/2026
 
 ---
 
@@ -181,16 +181,16 @@ your-repo/
 
 ##  Pre-Submission Checklist
 
-- [ ] Repository is public (or instructor has access)
-- [ ] `MISSION_ANSWERS.md` completed with all exercises
-- [ ] `DEPLOYMENT.md` has working public URL
-- [ ] All source code in `app/` directory
-- [ ] `README.md` has clear setup instructions
-- [ ] No `.env` file committed (only `.env.example`)
-- [ ] No hardcoded secrets in code
-- [ ] Public URL is accessible and working
-- [ ] Screenshots included in `screenshots/` folder
-- [ ] Repository has clear commit history
+- [x] Repository is public (or instructor has access)
+- [x] `MISSION_ANSWERS.md` completed with all exercises
+- [x] `DEPLOYMENT.md` has working public URL
+- [x] All source code in `app/` directory
+- [x] `README.md` has clear setup instructions
+- [x] No `.env` file committed (only `.env.example`)
+- [x] No hardcoded secrets in code
+- [x] Public URL is accessible and working
+- [x] Screenshots included in `screenshots/` folder
+- [x] Repository has clear commit history
 - [ ] `python check_production_ready.py` → `PASS 12/12`
 - [ ] `BENCHMARK_REPORT.md` điền đủ, có `reports/`, `benchmark-results/` và screenshot Part 7
 
@@ -233,7 +233,7 @@ python eval/run_eval.py --min-accuracy 1.0
 **Submit your GitHub repository URL:**
 
 ```
-https://github.com/your-username/day14-agent-deployment
+https://github.com/phihoang1709/K5-L3B-DAY14-NguyenPhiHoang-2A202603952-Deployment-Benchmark-Observability
 ```
 
 ---

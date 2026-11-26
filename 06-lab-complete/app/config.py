@@ -1,25 +1,29 @@
-"""
-Config — 12-Factor: mọi cấu hình đọc từ biến môi trường.
-
-TODO (tiêu chí 9 — Config từ environment variables):
-  • Đọc các biến sau từ môi trường, có giá trị mặc định hợp lý khi chạy local:
-      PORT, ENVIRONMENT, AGENT_API_KEY, REDIS_URL,
-      RATE_LIMIT_PER_MINUTE, DAILY_BUDGET_USD (hoặc MONTHLY_BUDGET_USD)
-  • Không hard-code secret (API key thật, mật khẩu...) trong code.
-  • Liệt kê đủ các biến này trong .env.example.
-"""
+"""Config - 12-Factor: mọi cấu hình đọc từ biến môi trường."""
+import os
 from dataclasses import dataclass
+
+
+def _env(name: str, default: str) -> str:
+    return os.getenv(name, default)
 
 
 @dataclass
 class Settings:
-    # TODO: thay các giá trị cố định bên dưới bằng giá trị đọc từ biến môi trường
-    port: int = 8000
-    environment: str = "development"
-    agent_api_key: str = ""
-    redis_url: str = ""
-    rate_limit_per_minute: int = 10
-    daily_budget_usd: float = 1.0
+    port: int
+    environment: str
+    agent_api_key: str
+    redis_url: str
+    rate_limit_per_minute: int
+    daily_budget_usd: float
+    monthly_budget_usd: float
 
 
-settings = Settings()
+settings = Settings(
+    port=int(_env("PORT", "8000")),
+    environment=_env("ENVIRONMENT", "development"),
+    agent_api_key=_env("AGENT_API_KEY", ""),
+    redis_url=_env("REDIS_URL", "redis://localhost:6379/0"),
+    rate_limit_per_minute=int(_env("RATE_LIMIT_PER_MINUTE", "20")),
+    daily_budget_usd=float(_env("DAILY_BUDGET_USD", "1.0")),
+    monthly_budget_usd=float(_env("MONTHLY_BUDGET_USD", "20.0")),
+)

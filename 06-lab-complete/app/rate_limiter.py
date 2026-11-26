@@ -1,14 +1,35 @@
-"""
-Rate limiting (tiêu chí 7).
+"""Rate limiting (tiêu chí 7): sliding window trong Redis, vượt -> 429 + Retry-After."""
+import time
+import uuid
 
-Yêu cầu:
-  • Mỗi API key tối đa RATE_LIMIT_PER_MINUTE request trong 60 giây (sliding window)
-  • Vượt giới hạn → HTTP 429, nên kèm header Retry-After
-  • State lưu trong Redis để mọi worker / instance dùng chung và vẫn còn sau khi
-    restart agent (script chấm sẽ restart agent để kiểm tra)
-"""
+import redis
+from fastapi import HTTPException
+
+from .config import settings
+from .redis_client import r
+
+WINDOW_SECONDS = 60
 
 
 def check_rate_limit(key: str) -> None:
-    # TODO: gợi ý dùng Redis sorted set: ZREMRANGEBYSCORE → ZCARD → ZADD → EXPIRE
-    raise NotImplementedError("TODO: check_rate_limit")
+    for _ in range(2):  # thử lại 1 lần nếu Redis reset giữa chừng
+        try:
+            bucket = f"ratelimit:{key}"
+            now = time.time()
+            r.zremrangebyscore(bucket, 0, now - WINDOW_SECONDS)
+            used = r.zcard(bucket)
+            if used >= settings.rate_limit_per_minute:
+                oldest = r.zrange(bucket, 0, 0, withscores=True)
+                retry_after = WINDOW_SECONDS if not oldest else \
+                    max(1, int(WINDOW_SECONDS - (now - oldest[0][1])) + 1)
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Rate limit {settings.rate_limit_per_minute}/min exceeded",
+                    headers={"Retry-After": str(retry_after)},
+                )
+            r.zadd(bucket, {f"{now:.6f}-{uuid.uuid4().hex[:8]}": now})
+            r.expire(bucket, WINDOW_SECONDS + 1)
+            return
+        except (redis.ConnectionError, redis.TimeoutError):
+            # Redis chết: fail-open để agent vẫn phục vụ; /ready đã báo 503 cho LB.
+            return
